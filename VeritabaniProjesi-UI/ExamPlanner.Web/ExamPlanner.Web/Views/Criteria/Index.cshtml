@@ -1,0 +1,172 @@
+﻿@model List<ExamPlanner.Web.Models.EvaluationCriterionRow>
+
+@{
+    ViewData["Title"] = "Değerlendirme Kriterleri";
+}
+
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-1">Değerlendirme Kriterleri</h2>
+            <p class="text-muted mb-0">
+                Proje isterlerinin hangi SQL ve UI yapılarıyla karşılandığını gösteren kanıt ekranı.
+            </p>
+        </div>
+
+        <span class="badge bg-primary fs-6">
+            Toplam Kriter: @Model.Count
+        </span>
+    </div>
+
+    <div class="alert alert-info">
+        Bu ekran, sunum sırasında SSMS üzerinde tek tek sorgu yazmadan değerlendirme kriterlerinin sağlandığını göstermek için hazırlanmıştır.
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+                <h5 class="fw-bold mb-1">Veritabanı Yedekleme</h5>
+                <p class="text-muted mb-0">
+                    Bonus ister kapsamında veritabanı yedeği stored procedure üzerinden alınır.
+                    Yedek dosyası <strong>C:\Yedekler</strong> klasörüne .bak formatında oluşturulur.
+                </p>
+            </div>
+
+            <form asp-controller="Backup" asp-action="Create" method="post"
+                  onsubmit="return confirm('Veritabanı yedeği alınsın mı?');">
+                <button type="submit" class="btn btn-success">
+                    Yedek Al
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small">İş Kuralları</div>
+                            <h3 class="fw-bold mb-0">
+                                @Model.Count(x => x.Category == "İş Kuralı" && x.StatusText == "Sağlandı")
+                                /
+                                @Model.Count(x => x.Category == "İş Kuralı")
+                            </h3>
+                        </div>
+                        <span class="badge bg-primary">Canlı Demo</span>
+                    </div>
+                    <p class="text-muted mt-3 mb-0">
+                        Sınav, salon ve gözetmen atama kuralları.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small">Teknik Kriterler</div>
+                            <h3 class="fw-bold mb-0">
+                                @Model.Count(x => x.Category == "Teknik Kriter" && x.StatusText == "Sağlandı")
+                                /
+                                @Model.Count(x => x.Category == "Teknik Kriter")
+                            </h3>
+                        </div>
+                        <span class="badge bg-warning text-dark">SQL Nesneleri</span>
+                    </div>
+                    <p class="text-muted mt-3 mb-0">
+                        View, procedure, function ve trigger şartları.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small">Ek İsterler</div>
+                            <h3 class="fw-bold mb-0">
+                                @Model.Count(x => x.Category == "Ek İster" && x.StatusText == "Sağlandı")
+                                /
+                                @Model.Count(x => x.Category == "Ek İster")
+                            </h3>
+                        </div>
+                        <span class="badge bg-info text-dark">Tek Kişi Şartı</span>
+                    </div>
+                    <p class="text-muted mt-3 mb-0">
+                        Transaction, log ve role-based security.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white">
+            <strong>Proje Değerlendirme Kanıtları</strong>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width: 70px;">No</th>
+                            <th style="width: 160px;">Kategori</th>
+                            <th>Kriter</th>
+                            <th style="width: 130px;">Durum</th>
+                            <th>Kanıt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var statusClass = item.StatusText == "Sağlandı"
+                            ? "bg-success"
+                            : "bg-danger";
+
+                            var categoryClass = item.Category switch
+                            {
+                                "İş Kuralı" => "bg-primary",
+                                "Teknik Kriter" => "bg-warning text-dark",
+                                "Ek İster" => "bg-info text-dark",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+                                <td class="fw-bold">@item.CriterionNo</td>
+
+                                <td>
+                                    <span class="badge @categoryClass">
+                                        @item.Category
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @item.CriterionName
+                                </td>
+
+                                <td>
+                                    <span class="badge @statusClass">
+                                        @item.StatusText
+                                    </span>
+                                </td>
+
+                                <td class="text-muted">
+                                    @item.EvidenceText
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,229 @@
+html {
+    font-size: 14px;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: #f4f7fb;
+    color: #1f2937;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Sayfa ana içeriði */
+main {
+    flex: 1 0 auto;
+    padding-bottom: 32px;
+}
+
+/* Navbar */
+.app-navbar {
+    background: linear-gradient(90deg, #111827, #1d4ed8);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .15);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.navbar .nav-link {
+    font-weight: 500;
+}
+
+    .navbar .nav-link:hover {
+        color: #ffffff !important;
+    }
+
+/* Sayfa baþlýðý */
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+    .page-heading h1 {
+        font-weight: 800;
+        margin: 0;
+        letter-spacing: -.03em;
+    }
+
+    .page-heading p {
+        color: #6b7280;
+        margin: .35rem 0 0;
+    }
+
+/* Kart yapýlarý */
+.app-card,
+.classroom-card {
+    border: 0;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.card-header {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Dashboard sayaç kartlarý */
+.metric-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 1.25rem;
+    min-height: 120px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    border-left: 5px solid #2563eb;
+}
+
+    .metric-card span {
+        display: block;
+        color: #6b7280;
+        font-weight: 600;
+        margin-bottom: .65rem;
+    }
+
+    .metric-card strong {
+        display: block;
+        font-size: 2.2rem;
+        line-height: 1;
+    }
+
+    .metric-card.success {
+        border-left-color: #16a34a;
+    }
+
+    .metric-card.warning {
+        border-left-color: #f59e0b;
+    }
+
+/* SQL teknik kanýt kutusu */
+.object-count {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #e5e7eb;
+    padding: .75rem 0;
+}
+
+    .object-count:last-child {
+        border-bottom: 0;
+    }
+
+    .object-count span {
+        color: #6b7280;
+    }
+
+    .object-count strong {
+        font-size: 1.25rem;
+    }
+
+/* Tablolar */
+.table {
+    margin-bottom: 0;
+}
+
+    .table thead th {
+        background: #f9fafb;
+        color: #374151;
+        font-size: .875rem;
+        text-transform: uppercase;
+        letter-spacing: .02em;
+        white-space: nowrap;
+    }
+
+    .table td,
+    .table th {
+        vertical-align: middle;
+    }
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Badge görünümü */
+.badge {
+    border-radius: 8px;
+    font-weight: 700;
+    padding: .4rem .55rem;
+}
+
+/* Butonlar */
+.btn-primary,
+.btn-success,
+.btn-outline-primary {
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+    .btn-outline-primary:hover {
+        color: #ffffff;
+    }
+
+/* Formlar */
+.form-select,
+.form-control {
+    border-radius: 12px;
+}
+
+.form-label {
+    color: #374151;
+}
+
+/* Alert kutularý */
+.alert {
+    border-radius: 14px;
+}
+
+/* Footer düzeltmesi:
+   Önceki fixed yapý tablo üstüne biniyordu.
+   Artýk sayfanýn doðal sonunda durur. */
+.footer {
+    flex-shrink: 0;
+    position: static !important;
+    width: 100%;
+    min-height: 52px;
+    line-height: normal;
+    padding: 16px 24px;
+    margin-top: 32px;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Mobil düzen */
+@media (max-width: 768px) {
+    .page-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+        .page-heading .btn {
+            width: 100%;
+        }
+
+    .metric-card {
+        min-height: 100px;
+    }
+
+        .metric-card strong {
+            font-size: 1.8rem;
+        }
+
+    .footer {
+        padding: 14px 16px;
+        font-size: 13px;
+    }
+}

@@ -1,0 +1,23 @@
+@model List<ExamPlanner.Web.Models.ClassroomRow>
+@{
+    ViewData["Title"] = "Derslikler";
+}
+
+<div class="page-heading"><div><h1>Derslikler</h1><p>Hocanın verdiği sınav salonu kapasiteleri.</p></div></div>
+<div class="row g-3">
+@foreach (var item in Model)
+{
+    <div class="col-md-3 col-sm-6">
+        <div class="card classroom-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h4>@item.RoomCode</h4>
+                    <span class="badge bg-primary">@item.ExamCapacity kişi</span>
+                </div>
+                <p class="mb-1">@item.RoomGroup</p>
+                <small class="text-muted">Kat: @(item.FloorNo?.ToString() ?? "-")</small>
+            </div>
+        </div>
+    </div>
+}
+</div>

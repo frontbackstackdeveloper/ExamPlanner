@@ -1,0 +1,73 @@
+@model List<ExamPlanner.Web.Models.ExamScheduleRow>
+@{
+    ViewData["Title"] = "Sınavlar";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Sınavlar</h1>
+        <p>Demo sınav haftasına ait tarih, oturum, yarıyıl ve dönem planı.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Assignment" asp-action="Index">Atama Yap</a>
+</div>
+
+<div class="card app-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ders</th>
+                    <th>Bölüm</th>
+                    <th>Yarıyıl</th>
+                    <th>Dönem</th>
+                    <th>Öğrenci</th>
+                    <th>Tarih</th>
+                    <th>Oturum</th>
+                    <th>Saat</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ExamId</td>
+
+                        <td>
+                            <strong>@item.DersKodu</strong>
+                            <br />
+                            <small>@item.DersAdi</small>
+                        </td>
+
+                        <td>@item.BolumAdi</td>
+
+                        <td>@item.Yariyil</td>
+
+                        <td>
+                            <span class="badge @(item.Donem == "Bahar" ? "bg-info text-dark" : "bg-warning text-dark")">
+                                @item.Donem
+                            </span>
+                        </td>
+
+                        <td>@item.OgrenciSayisi</td>
+
+                        <td>@item.SinavTarihi.ToString("dd.MM.yyyy")</td>
+
+                        <td>@item.OturumAdi</td>
+
+                        <td>
+                            @item.BaslangicSaati.ToString(@"hh\:mm") - @item.BitisSaati.ToString(@"hh\:mm")
+                        </td>
+
+                        <td>
+                            <span class="badge @(item.SinavDurumu == "Atandı" ? "bg-success" : "bg-secondary")">
+                                @item.SinavDurumu
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

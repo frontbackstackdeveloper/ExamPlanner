@@ -1,0 +1,250 @@
+@model ExamPlanner.Web.Models.ReportsViewModel
+@{
+    ViewData["Title"] = "Raporlar";
+
+    var examLookup = Model.ExamSchedule
+        .GroupBy(x => x.ExamId)
+        .ToDictionary(g => g.Key, g => g.First());
+
+    string GetTermBadgeClass(string? term)
+    {
+        return term == "Bahar" ? "bg-info text-dark" : "bg-warning text-dark";
+    }
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Raporlar</h1>
+        <p>View tabanlı sınav programı, atama detayları, derslik kullanımı ve gözetmen yükü.</p>
+    </div>
+</div>
+
+<div class="card app-card mb-4">
+    <div class="card-header bg-white">
+        <strong>Sınav Programı</strong>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Sınav</th>
+                    <th>Bölüm</th>
+                    <th>Yarıyıl</th>
+                    <th>Dönem</th>
+                    <th>Öğrenci</th>
+                    <th>Tarih</th>
+                    <th>Oturum</th>
+                    <th>Saat</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.ExamSchedule.Any())
+                {
+                    foreach (var item in Model.ExamSchedule)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@item.DersKodu</strong>
+                                <br />
+                                <small>@item.DersAdi</small>
+                            </td>
+
+                            <td>@item.BolumAdi</td>
+
+                            <td>@item.Yariyil</td>
+
+                            <td>
+                                <span class="badge @GetTermBadgeClass(item.Donem)">
+                                    @item.Donem
+                                </span>
+                            </td>
+
+                            <td>@item.OgrenciSayisi</td>
+
+                            <td>@item.SinavTarihi.ToString("dd.MM.yyyy")</td>
+
+                            <td>@item.OturumAdi</td>
+
+                            <td>
+                                @item.BaslangicSaati.ToString(@"hh\:mm") - @item.BitisSaati.ToString(@"hh\:mm")
+                            </td>
+
+                            <td>
+                                <span class="badge @(item.SinavDurumu == "Atandı" ? "bg-success" : "bg-secondary")">
+                                    @item.SinavDurumu
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-muted">Sınav programı kaydı bulunamadı.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card app-card mb-4">
+    <div class="card-header bg-white">
+        <strong>Sınav + Salon + Gözetmen Atama Detayları</strong>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Sınav</th>
+                    <th>Bölüm</th>
+                    <th>Yarıyıl</th>
+                    <th>Dönem</th>
+                    <th>Tarih</th>
+                    <th>Oturum</th>
+                    <th>Derslik</th>
+                    <th>Kapasite</th>
+                    <th>Gözetmen</th>
+                    <th>Kaynak</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.AssignmentDetails.Any())
+                {
+                    foreach (var item in Model.AssignmentDetails)
+                    {
+                        var hasExamInfo = examLookup.TryGetValue(item.ExamId, out var examInfo);
+                        var term = hasExamInfo ? examInfo!.Donem : "-";
+                        var semester = hasExamInfo ? examInfo!.Yariyil.ToString() : "-";
+
+                        <tr>
+                            <td>
+                                <strong>@item.DersKodu</strong>
+                                <br />
+                                <small>@item.DersAdi</small>
+                            </td>
+
+                            <td>@item.BolumAdi</td>
+
+                            <td>@semester</td>
+
+                            <td>
+                                <span class="badge @GetTermBadgeClass(term)">
+                                    @term
+                                </span>
+                            </td>
+
+                            <td>@item.SinavTarihi.ToString("dd.MM.yyyy")</td>
+
+                            <td>@item.OturumAdi</td>
+
+                            <td>@item.Derslik</td>
+
+                            <td>@item.DerslikSinavKapasitesi</td>
+
+                            <td>@item.GozetmenUnvani @item.GozetmenAdi</td>
+
+                            <td>
+                                <span class="badge @(item.AtamaKaynagi == "Ortak Havuz" ? "bg-warning text-dark" : "bg-success")">
+                                    @item.AtamaKaynagi
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="10" class="text-muted">Henüz atama kaydı yok.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card app-card">
+            <div class="card-header bg-white">
+                <strong>Derslik Kullanımı</strong>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Derslik</th>
+                            <th>Tarih</th>
+                            <th>Oturum</th>
+                            <th>Ders</th>
+                            <th>Dönem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model.ClassroomUsage)
+                        {
+                            var term = "-";
+
+                            if (item.ExamId.HasValue && examLookup.TryGetValue(item.ExamId.Value, out var examInfo))
+                            {
+                                term = examInfo.Donem;
+                            }
+
+                            <tr>
+                                <td>@item.Derslik</td>
+                                <td>@item.SinavTarihi?.ToString("dd.MM.yyyy")</td>
+                                <td>@item.OturumAdi</td>
+                                <td>@item.DersKodu</td>
+                                <td>
+                                    <span class="badge @GetTermBadgeClass(term)">
+                                        @term
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card app-card">
+            <div class="card-header bg-white">
+                <strong>Gözetmen Görev Yükü</strong>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Gözetmen</th>
+                            <th>Bölüm</th>
+                            <th>Görev</th>
+                            <th>Gün</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model.InstructorWorkloads)
+                        {
+                            <tr>
+                                <td>@item.Unvan @item.GozetmenAdi</td>
+                                <td>@item.BolumAdi</td>
+                                <td>@item.ToplamGorevSayisi</td>
+                                <td>@item.GorevliGunSayisi</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

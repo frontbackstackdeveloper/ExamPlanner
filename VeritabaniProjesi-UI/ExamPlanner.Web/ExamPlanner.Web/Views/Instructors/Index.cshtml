@@ -1,0 +1,14 @@
+@model List<ExamPlanner.Web.Models.InstructorRow>
+@{
+    ViewData["Title"] = "Gözetmenler";
+}
+
+<div class="page-heading"><div><h1>Gözetmenler</h1><p>Bölüm personeli ve ortak havuz gözetmenleri.</p></div></div>
+<div class="card app-card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>Gözetmen</th><th>Bölüm</th><th>E-posta</th><th>Görev Sayısı</th><th>Görevli Gün</th><th>Durum</th></tr></thead>
+<tbody>
+@foreach (var item in Model)
+{
+<tr><td><strong>@item.Title @item.FullName</strong></td><td>@item.DepartmentName</td><td>@(item.Email ?? "-")</td><td>@item.Workload</td><td>@item.DayCount</td><td><span class="badge @(item.IsActive ? "bg-success" : "bg-danger")">@(item.IsActive ? "Aktif" : "Pasif")</span></td></tr>
+}
+</tbody></table></div></div>

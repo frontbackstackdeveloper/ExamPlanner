@@ -1,0 +1,69 @@
+@model List<ExamPlanner.Web.Models.LogRow>
+@{
+    ViewData["Title"] = "Log Kayıtları";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Log Kayıtları</h1>
+        <p>Sınav tarih/oturum değişiklikleri burada tutulur.</p>
+    </div>
+</div>
+
+<div class="card app-card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Sınav</th>
+                    <th>Eski Tarih</th>
+                    <th>Eski Oturum</th>
+                    <th>Yeni Tarih</th>
+                    <th>Yeni Oturum</th>
+                    <th>Değiştiren</th>
+                    <th>Tarih</th>
+                    <th>Açıklama</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.LogId</td>
+                            <td>
+                                <strong>@item.ExamDisplayName</strong>
+                                <div class="text-muted small">ExamId: @item.ExamId</div>
+                            </td>
+                            <td>@(item.OldExamDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @item.OldSessionName
+                                </span>
+                            </td>
+                            <td>@(item.NewExamDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                            <td>
+                                <span class="badge bg-primary">
+                                    @item.NewSessionName
+                                </span>
+                            </td>
+                            <td>@item.ChangedBy</td>
+                            <td>@item.ChangedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@item.Description</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-muted">
+                            Henüz log kaydı yok. sp_UpdateExamSchedule çalıştırıldığında kayıt oluşur.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

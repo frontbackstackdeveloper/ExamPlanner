@@ -1,0 +1,14 @@
+@model List<ExamPlanner.Web.Models.CourseRow>
+@{
+    ViewData["Title"] = "Dersler";
+}
+
+<div class="page-heading"><div><h1>Dersler</h1><p>Bölüm, yarıyıl, dönem ve öğrenci sayısı verileri.</p></div></div>
+<div class="card app-card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th>Kod</th><th>Ders</th><th>Bölüm</th><th>Yarıyıl</th><th>Dönem</th><th>Öğrenci</th><th>Kaynak Derslik</th><th>Tür</th></tr></thead>
+<tbody>
+@foreach (var item in Model)
+{
+<tr><td><strong>@item.CourseCode</strong></td><td>@item.CourseName</td><td>@item.DepartmentName</td><td>@item.SemesterNo</td><td>@item.TermType</td><td>@item.StudentCount</td><td>@(item.SourceClassroomCode ?? "-")</td><td>@(item.IsRequired ? "Zorunlu" : "Seçmeli")</td></tr>
+}
+</tbody></table></div></div>

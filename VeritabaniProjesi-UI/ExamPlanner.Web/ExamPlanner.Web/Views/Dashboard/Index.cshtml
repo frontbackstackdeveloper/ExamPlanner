@@ -1,0 +1,169 @@
+@model ExamPlanner.Web.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Fakülte Sınav Atama Sistemi</h1>
+        <p>Hazır verilerle sınavlara derslik ve gözetmen atama kurallarını kontrol eden yönetim ekranı.</p>
+    </div>
+    <a class="btn btn-primary" asp-controller="Assignment" asp-action="Index">Sınav Atama Ekranına Git</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="metric-card">
+            <span>Ders</span>
+            <strong>@Model.CourseCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="metric-card">
+            <span>Derslik</span>
+            <strong>@Model.ClassroomCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="metric-card">
+            <span>Gözetmen</span>
+            <strong>@Model.InstructorCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="metric-card">
+            <span>Sınav</span>
+            <strong>@Model.ExamCount</strong>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="metric-card success">
+            <span>Atanan Sınav</span>
+            <strong>@Model.AssignedExamCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="metric-card warning">
+            <span>Atama Bekleyen</span>
+            <strong>@Model.UnassignedExamCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="metric-card">
+            <span>Atanan Salon</span>
+            <strong>@Model.AssignmentClassroomCount</strong>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="metric-card">
+            <span>Atanan Gözetmen</span>
+            <strong>@Model.AssignmentInvigilatorCount</strong>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card app-card">
+            <div class="card-header bg-white">
+                <strong>Yaklaşan Sınavlar</strong>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ders</th>
+                            <th>Bölüm</th>
+                            <th>Yarıyıl</th>
+                            <th>Dönem</th>
+                            <th>Öğrenci</th>
+                            <th>Tarih</th>
+                            <th>Oturum</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in Model.UpcomingExams)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.DersKodu</strong>
+                                    <br />
+                                    <small>@item.DersAdi</small>
+                                </td>
+
+                                <td>@item.BolumAdi</td>
+
+                                <td>@item.Yariyil</td>
+
+                                <td>
+                                    <span class="badge @(item.Donem == "Bahar" ? "bg-info text-dark" : "bg-warning text-dark")">
+                                        @item.Donem
+                                    </span>
+                                </td>
+
+                                <td>@item.OgrenciSayisi</td>
+
+                                <td>@item.SinavTarihi.ToString("dd.MM.yyyy")</td>
+
+                                <td>@item.OturumAdi</td>
+
+                                <td>
+                                    <span class="badge @(item.SinavDurumu == "Atandı" ? "bg-success" : "bg-secondary")">
+                                        @item.SinavDurumu
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card app-card">
+            <div class="card-header bg-white">
+                <strong>SQL Teknik Kanıt</strong>
+            </div>
+
+            <div class="card-body">
+                <div class="object-count">
+                    <span>Tablo</span>
+                    <strong>@Model.ObjectCounts.Tables</strong>
+                </div>
+
+                <div class="object-count">
+                    <span>View</span>
+                    <strong>@Model.ObjectCounts.Views</strong>
+                </div>
+
+                <div class="object-count">
+                    <span>Stored Procedure</span>
+                    <strong>@Model.ObjectCounts.StoredProcedures</strong>
+                </div>
+
+                <div class="object-count">
+                    <span>UDF</span>
+                    <strong>@Model.ObjectCounts.UserDefinedFunctions</strong>
+                </div>
+
+                <div class="object-count">
+                    <span>Trigger</span>
+                    <strong>@Model.ObjectCounts.Triggers</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,177 @@
+@model ExamPlanner.Web.Models.AssignmentPageViewModel
+@{
+    ViewData["Title"] = "Sınav Atama";
+
+    var selectedExamIsAssigned = ViewBag.SelectedExamIsAssigned is bool value && value;
+    var selectedExamStatus = ViewBag.SelectedExamStatus as string;
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Sınav Atama Ekranı</h1>
+        <p>Sunumda hocanın kontrol edeceği ana ekran: salon önerme ve gözetmen atama.</p>
+    </div>
+</div>
+
+<div class="card app-card mb-4">
+    <div class="card-body">
+        <form method="get" asp-controller="Assignment" asp-action="Index" class="row g-3 align-items-end">
+            <div class="col-lg-9">
+                <label class="form-label fw-semibold">Sınav Seç</label>
+
+                <input type="text"
+                       id="examSearch"
+                       class="form-control mb-2"
+                       placeholder="Sınav ara... Örn: YZM 2126, MAK 1302, Planlandı, Atandı, Elektrik" />
+
+                <select class="form-select" id="examSelect" name="examId" required>
+                    <option value="">Sınav seçiniz...</option>
+                    @foreach (var exam in Model.Exams)
+                    {
+                        <option value="@exam.ExamId" selected="@(Model.SelectedExamId == exam.ExamId)">
+                            @exam.DisplayText (@exam.Status)
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-lg-3 d-grid">
+                <button class="btn btn-outline-primary" type="submit">Uygun Salonları Öner</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.SelectedExamId.HasValue)
+{
+    if (selectedExamIsAssigned)
+    {
+        <div class="card app-card mb-4">
+            <div class="card-header bg-white">
+                <strong>Atama Durumu</strong>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success mb-0">
+                    <strong>Bu sınav için derslik/gözetmen ataması tamamlanmıştır.</strong>
+                    <br />
+                    Sınav durumu: <strong>@selectedExamStatus</strong>
+                    <br />
+                    Aynı sınava tekrar atama yapılması sistem tarafından engellenir.
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card app-card mb-4">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong>Önerilen Salon Kombinasyonu</strong>
+
+                @if (Model.Recommendations.Any())
+                {
+                    <form method="post" asp-controller="Assignment" asp-action="Assign" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="examId" value="@Model.SelectedExamId.Value" />
+                        <button type="submit" class="btn btn-success">Salon + Gözetmen Ata</button>
+                    </form>
+                }
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Derslik</th>
+                            <th>Tür</th>
+                            <th>Kat</th>
+                            <th>Salon Kapasitesi</th>
+                            <th>Toplam Kapasite</th>
+                            <th>Kapasite Fazlası</th>
+                            <th>Salon Sayısı</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Recommendations.Any())
+                        {
+                            foreach (var item in Model.Recommendations)
+                            {
+                                <tr>
+                                    <td><strong>@item.Derslik</strong></td>
+                                    <td>@item.DerslikTuru</td>
+                                    <td>@(item.Kat?.ToString() ?? "-")</td>
+                                    <td>@item.SinavKapasitesi</td>
+                                    <td>@item.ToplamKapasite</td>
+                                    <td>@item.KapasiteFazlasi</td>
+                                    <td>@item.SalonSayisi</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="7" class="text-muted">
+                                    Öneri bulunamadı. Bu sınav için uygun salon kalmamış olabilir.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+}
+
+<div class="alert alert-info">
+    <strong>Bu ekranın gösterdiği kurallar:</strong>
+    kapasite yeterliliği, en verimli salon kombinasyonu, salon çakışması, gözetmen uygunluğu,
+    izin/mazeret kontrolü, ortak havuz kullanımı ve transaction rollback.
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("examSearch");
+            const select = document.getElementById("examSelect");
+
+            if (!searchInput || !select) {
+                return;
+            }
+
+            const originalOptions = Array.from(select.options).map(option => ({
+                value: option.value,
+                text: option.text,
+                disabled: option.disabled,
+                selected: option.selected
+            }));
+
+            searchInput.addEventListener("input", function () {
+                const searchText = searchInput.value.toLowerCase().trim();
+
+                select.innerHTML = "";
+
+                const filteredOptions = originalOptions.filter(option => {
+                    if (option.value === "") {
+                        return true;
+                    }
+
+                    return option.text.toLowerCase().includes(searchText);
+                });
+
+                filteredOptions.forEach(optionData => {
+                    const option = document.createElement("option");
+                    option.value = optionData.value;
+                    option.text = optionData.text;
+                    option.disabled = optionData.disabled;
+
+                    select.appendChild(option);
+                });
+
+                if (filteredOptions.length > 1) {
+                    select.selectedIndex = 1;
+                } else {
+                    select.selectedIndex = 0;
+                }
+            });
+        });
+    </script>
+}

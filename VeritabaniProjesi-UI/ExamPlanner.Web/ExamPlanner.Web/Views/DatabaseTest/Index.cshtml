@@ -1,0 +1,6 @@
+@{
+    ViewData["Title"] = "Veritabanı Test";
+}
+
+<div class="page-heading"><div><h1>Veritabanı Bağlantı Testi</h1><p>ASP.NET Core MVC uygulamasının SQL Server ExamPlannerDb veritabanına bağlanma kontrolü.</p></div></div>
+<div class="alert @(ViewBag.IsSuccess == true ? "alert-success" : "alert-danger")">@ViewBag.Status</div>

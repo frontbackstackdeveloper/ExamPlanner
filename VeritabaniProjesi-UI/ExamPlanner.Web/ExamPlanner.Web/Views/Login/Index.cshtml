@@ -1,0 +1,65 @@
+﻿@{
+    ViewData["Title"] = "Giriş";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white">
+                    <strong>Giriş Seçimi</strong>
+                </div>
+
+                <div class="card-body">
+                    <p class="text-muted">
+                        Bu ekran, proje dokümanındaki Yönetici Girişi / Gözetmen Girişi senaryosunu göstermek için hazırlanmıştır.
+                        Veritabanı düzeyinde güvenlik yapısı SQL Server tarafında App_Admin ve App_Viewer kullanıcı/rol mantığıyla desteklenir.
+                    </p>
+
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-6">
+                            <div class="card h-100 border-success">
+                                <div class="card-body">
+                                    <h5 class="fw-bold">Yönetici Girişi</h5>
+                                    <p class="text-muted">
+                                        Yetkili kullanıcı senaryosudur. SQL tarafında App_Admin rolünü temsil eder.
+                                    </p>
+
+                                    <form asp-controller="Login" asp-action="LoginAsAdmin" method="post">
+                                        <button type="submit" class="btn btn-success w-100">
+                                            Yönetici Olarak Gir
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card h-100 border-primary">
+                                <div class="card-body">
+                                    <h5 class="fw-bold">Gözetmen Girişi</h5>
+                                    <p class="text-muted">
+                                        Kısıtlı kullanıcı senaryosudur. SQL tarafında App_Viewer rolünü temsil eder.
+                                    </p>
+
+                                    <form asp-controller="Login" asp-action="LoginAsViewer" method="post">
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            Gözetmen Olarak Gir
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning mt-4 mb-0">
+                        Not: Bu giriş ekranı proje sunumunda rol senaryosunu göstermek içindir.
+                        Veritabanı kullanıcıları ve yetkileri SSMS üzerinde Role_Based_Security_Kanit.sql sorgusu ile kanıtlanır.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
